@@ -4,6 +4,7 @@ require_once __DIR__ . '/helpers.php';
 
 header('Content-Type: text/html; charset=UTF-8');
 
+$user = currentUser();
 
 ?>
 
@@ -131,10 +132,32 @@ header('Content-Type: text/html; charset=UTF-8');
 <body>
 
 <nav>
+
     <a href="/">Home</a>
     | <a href="/users/">Users</a>
     | <a href="/couriers/">Couriers</a>
     | <a href="/orders/">Orders</a>
+
+    <?php if ($user === null): ?>
+
+        | <a href="/login.php">Login</a>
+        | <a href="/register.php">Register</a>
+
+    <?php else: ?>
+
+        | <?= e($user['email']) ?>
+
+        <form method="post" action="/logout.php">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(csrfToken()) ?>"
+            >
+            <button type="submit">Logout</button>
+        </form>
+
+    <?php endif; ?>
+
 </nav>
 
 <main>

@@ -71,3 +71,21 @@ function getFlash(): ?string
 
     return $message;
 }
+function isLoggedIn(): bool
+{
+    return isset($_SESSION['account_id']);
+}
+
+function currentUser(): ?array
+{
+    if (!isLoggedIn()) {
+        return null;
+    }
+
+    return [
+        'account_id' => $_SESSION['account_id'],
+        'email' => $_SESSION['email'],
+        'role' => $_SESSION['role'],
+        'user_id' => $_SESSION['user_id'] ?? null
+    ];
+}

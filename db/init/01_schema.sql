@@ -40,3 +40,29 @@ CREATE TABLE IF NOT EXISTS orders (
     CONSTRAINT chk_total_price
         CHECK (total_price > 0)
 );
+
+CREATE TABLE IF NOT EXISTS roles (
+    role_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(30) NOT NULL UNIQUE
+);
+
+INSERT IGNORE INTO roles (role_id, name) VALUES
+(1, 'admin'),
+(2, 'user');
+
+CREATE TABLE IF NOT EXISTS accounts (
+    account_id INT AUTO_INCREMENT PRIMARY KEY,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    password_hash VARCHAR(255) NOT NULL,
+    role_id INT NOT NULL,
+    user_id INT NULL UNIQUE,
+
+    CONSTRAINT fk_account_role
+        FOREIGN KEY (role_id)
+        REFERENCES roles(role_id),
+
+    CONSTRAINT fk_account_user
+        FOREIGN KEY (user_id)
+        REFERENCES users(user_id)
+        ON DELETE CASCADE
+);
