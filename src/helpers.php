@@ -89,3 +89,21 @@ function currentUser(): ?array
         'user_id' => $_SESSION['user_id'] ?? null
     ];
 }
+
+function requireLogin(): void
+{
+    if (!isLoggedIn()) {
+        setFlash('Please log in to continue.');
+        redirect('/login.php');
+    }
+}
+
+function requireRole(string $role): void
+{
+    requireLogin();
+
+    if (($_SESSION['role'] ?? null) !== $role) {
+        http_response_code(403);
+        exit('Access denied.');
+    }
+}

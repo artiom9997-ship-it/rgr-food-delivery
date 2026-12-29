@@ -131,20 +131,35 @@ $user = currentUser();
 
 <body>
 
+
 <nav>
 
     <a href="/">Home</a>
-    | <a href="/users/">Users</a>
-    | <a href="/couriers/">Couriers</a>
-    | <a href="/orders/">Orders</a>
 
     <?php if ($user === null): ?>
 
         | <a href="/login.php">Login</a>
         | <a href="/register.php">Register</a>
 
+    <?php elseif ($user['role'] === 'admin'): ?>
+
+        | <a href="/users/">Users</a>
+        | <a href="/couriers/">Couriers</a>
+        | <a href="/orders/">Orders</a>
+        | <?= e($user['email']) ?>
+
+        <form method="post" action="/logout.php">
+            <input
+                type="hidden"
+                name="csrf_token"
+                value="<?= e(csrfToken()) ?>"
+            >
+            <button type="submit">Logout</button>
+        </form>
+
     <?php else: ?>
 
+        | <span>My Account</span>
         | <?= e($user['email']) ?>
 
         <form method="post" action="/logout.php">
@@ -159,6 +174,7 @@ $user = currentUser();
     <?php endif; ?>
 
 </nav>
+
 
 <main>
 
