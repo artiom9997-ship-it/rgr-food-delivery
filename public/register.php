@@ -18,7 +18,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
 
-    if ($name === '' || strlen($name) > 100) {
+    if ($name === '' || mb_strlen($name, 'UTF-8') > 100) {
 
         $error = 'Enter a valid name.';
 
