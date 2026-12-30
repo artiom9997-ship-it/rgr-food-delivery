@@ -66,3 +66,20 @@ CREATE TABLE IF NOT EXISTS accounts (
         REFERENCES users(user_id)
         ON DELETE CASCADE
 );
+
+CREATE TABLE IF NOT EXISTS audit_logs (
+    log_id INT AUTO_INCREMENT PRIMARY KEY,
+    account_id INT NULL,
+    actor_email VARCHAR(100) NOT NULL,
+    action ENUM('CREATE', 'UPDATE', 'DELETE') NOT NULL,
+    entity VARCHAR(30) NOT NULL,
+    entity_id INT NOT NULL,
+    old_values JSON NULL,
+    new_values JSON NULL,
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+    CONSTRAINT fk_audit_account
+        FOREIGN KEY (account_id)
+        REFERENCES accounts(account_id)
+        ON DELETE SET NULL
+);
