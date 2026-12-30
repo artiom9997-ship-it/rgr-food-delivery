@@ -145,6 +145,29 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id
         ]);
 
+        logAudit(
+            $pdo,
+            'UPDATE',
+            'orders',
+            $id,
+            [
+                'user_id' => $order['user_id'],
+                'courier_id' => $order['courier_id'],
+                'restaurant' => $order['restaurant'],
+                'dish_name' => $order['dish_name'],
+                'delivery_address' => $order['delivery_address'],
+                'total_price' => $order['total_price']
+            ],
+            [
+                'user_id' => $user_id,
+                'courier_id' => $courier_id,
+                'restaurant' => $restaurant,
+                'dish_name' => $dish_name,
+                'delivery_address' => $delivery_address,
+                'total_price' => $total_price
+            ]
+        );
+
         setFlash('Order updated successfully.');
 
         redirect('/orders/');

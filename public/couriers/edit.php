@@ -65,8 +65,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id
         ]);
 
-        setFlash('Courier updated successfully.');
+        logAudit(
+            $pdo,
+            'UPDATE',
+            'couriers',
+            $id,
+            [
+                'name' => $courier['name'],
+                'phone' => $courier['phone'],
+                'status' => $courier['status']
+            ],
+            [
+                'name' => $name,
+                'phone' => $phone,
+                'status' => $status
+            ]
+        );
 
+        setFlash('Courier updated successfully.');
         redirect('/couriers/');
     }
 }

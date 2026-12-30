@@ -48,6 +48,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $status
         ]);
 
+        $courierId = (int)$pdo->lastInsertId();
+
+        logAudit(
+            $pdo,
+            'CREATE',
+            'couriers',
+            $courierId,
+            null,
+            [
+                'name' => $name,
+                'phone' => $phone,
+                'status' => $status
+            ]
+        );
+
         setFlash('Courier added successfully.');
 
         redirect('/couriers/');

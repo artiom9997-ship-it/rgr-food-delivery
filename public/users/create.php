@@ -43,6 +43,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $phone,
             $email
         ]);
+          $userId = (int)$pdo->lastInsertId();
+
+        logAudit(
+            $pdo,
+            'CREATE',
+            'users',
+            $userId,
+            null,
+            [
+                'name' => $name,
+                'phone' => $phone,
+                'email' => $email
+            ]
+        );
 
         setFlash('User added successfully.');
 

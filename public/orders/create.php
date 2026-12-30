@@ -128,6 +128,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $total_price
         ]);
 
+                $orderId = (int)$pdo->lastInsertId();
+
+        logAudit(
+            $pdo,
+            'CREATE',
+            'orders',
+            $orderId,
+            null,
+            [
+                'user_id' => $user_id,
+                'courier_id' => $courier_id,
+                'restaurant' => $restaurant,
+                'dish_name' => $dish_name,
+                'delivery_address' => $delivery_address,
+                'total_price' => $total_price
+            ]
+        );
+
         setFlash('Order added successfully.');
 
         redirect('/orders/');

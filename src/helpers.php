@@ -107,3 +107,43 @@ function requireRole(string $role): void
         exit('Access denied.');
     }
 }
+function logAudit(
+    PDO $pdo,
+    string $action,
+    string $entity,
+    int $entityId,
+    ?array $oldValues = null,
+    ?array $newValues = null
+): void {
+    $user = currentUser();
+
+    if ($user === null) {
+        throw new RuntimeException('Audit requires an authenticated user.');
+    }
+
+    $stmt = $pdo->prepare(
+        "INSERT INTO audit_logs (
+            account_id,
+            actor_email,
+            action,
+            entity,
+            entity_id,
+            old_values,
+            new_values
+        ) VALUES (?, ?, ?, ?, ?, ?, ?)"
+    );
+
+    $stmt->execute([
+        $user['account_id'],
+        $user['email'],
+        $action,
+        $entity,
+        $entityId,
+        $oldValues !== null
+            ? json_encode($oldValues, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+            : null,
+        $newValues !== null
+            ? json_encode($newValues, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR)
+            : null
+    ]);
+}

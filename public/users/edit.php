@@ -4,10 +4,7 @@ require_once __DIR__ . '/../../src/helpers.php';
 
 requireRole('admin');
 
-
 require_once __DIR__ . '/../../src/db.php';
-require_once __DIR__ . '/../../src/helpers.php';
-
 
 $id = (int)($_GET['id'] ?? 0);
 
@@ -17,14 +14,18 @@ $stmt = $pdo->prepare(
 
 $stmt->execute([$id]);
 
-$user = $stmt->fetch();
+$editUser = $stmt->fetch();
 
-if (!$user) {
+if (!$editUser) {
     http_response_code(404);
     die('User not found.');
 }
 
 $errors = [];
+
+$name = $editUser['name'];
+$phone = $editUser['phone'];
+$email = $editUser['email'];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
@@ -61,6 +62,23 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id
         ]);
 
+        logAudit(
+            $pdo,
+            'UPDATE',
+            'users',
+            $id,
+            [
+                'name' => $editUser['name'],
+                'phone' => $editUser['phone'],
+                'email' => $editUser['email']
+            ],
+            [
+                'name' => $name,
+                'phone' => $phone,
+                'email' => $email
+            ]
+        );
+
         setFlash('User updated successfully.');
 
         redirect('/users/');
@@ -88,34 +106,31 @@ require_once __DIR__ . '/../../src/header.php';
            value="<?= e(csrfToken()) ?>">
 
     <label>Name:</label>
-
     <br>
 
     <input type="text"
            name="name"
-           value="<?= e($user['name']) ?>"
+           value="<?= e($name) ?>"
            required>
 
     <br><br>
 
     <label>Phone:</label>
-
     <br>
 
     <input type="text"
            name="phone"
-           value="<?= e($user['phone']) ?>"
+           value="<?= e($phone) ?>"
            required>
 
     <br><br>
 
     <label>Email:</label>
-
     <br>
 
     <input type="email"
            name="email"
-           value="<?= e($user['email']) ?>"
+           value="<?= e($email) ?>"
            required>
 
     <br><br>

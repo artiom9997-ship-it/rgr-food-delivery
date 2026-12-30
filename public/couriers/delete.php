@@ -4,10 +4,7 @@ require_once __DIR__ . '/../../src/helpers.php';
 
 requireRole('admin');
 
-
 require_once __DIR__ . '/../../src/db.php';
-require_once __DIR__ . '/../../src/helpers.php';
-
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     redirect('/couriers/');
@@ -27,11 +24,35 @@ try {
     $pdo->beginTransaction();
 
     $stmt = $pdo->prepare(
+        "SELECT name, phone, status
+         FROM couriers
+         WHERE courier_id = ?
+         FOR UPDATE"
+    );
+
+    $stmt->execute([$id]);
+
+    $oldValues = $stmt->fetch();
+
+    if (!$oldValues) {
+        throw new RuntimeException('Courier not found.');
+    }
+
+    $stmt = $pdo->prepare(
         "DELETE FROM couriers
          WHERE courier_id = ?"
     );
 
     $stmt->execute([$id]);
+
+    logAudit(
+        $pdo,
+        'DELETE',
+        'couriers',
+        $id,
+        $oldValues,
+        null
+    );
 
     $pdo->commit();
 
